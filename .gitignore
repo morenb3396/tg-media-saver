@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+data/
+downloads/
+*.session
+*.session-journal
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+*.tar
+*.tar.gz
+*.zip

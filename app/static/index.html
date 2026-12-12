@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e8eef6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Media Saver" />
+  <title>Media Saver · NAS 媒体归档</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --muted: #64748b;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --hairline: rgba(15, 23, 42, 0.08);
+      --cobalt: #2563eb;
+      --sky: #0284c7;
+      --cyan: #06b6d4;
+      --coral: #e11d48;
+      --emerald: #059669;
+      --amber: #d97706;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.13), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 20px 42px -14px rgba(15, 23, 42, 0.17), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --spring: cubic-bezier(0.32, 1.28, 0.56, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #e8eef6;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animated Soft Aurora Mesh */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(92px);
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 580px; height: 580px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.72), rgba(37, 99, 235, 0.38));
+      top: -180px; left: -100px;
+      animation: drift1 20s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.62), rgba(6, 182, 212, 0.32));
+      top: 8%; right: -120px;
+      animation: drift2 24s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, rgba(253, 164, 175, 0.52), rgba(251, 113, 133, 0.22));
+      bottom: -180px; left: 28%;
+      animation: drift3 26s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(85px, 65px) scale(1.12); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(-75px, 95px) scale(1.08); }
+    }
+    @keyframes drift3 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(70px, -65px) scale(1.14); }
+    }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+    }
+
+    /* Choreographed Page Entrance */
+    .enter {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: enterUp 0.52s var(--ease) forwards;
+    }
+    .enter-d1 { animation-delay: 0.04s; }
+    .enter-d2 { animation-delay: 0.1s; }
+    .enter-d3 { animation-delay: 0.16s; }
+    .enter-d4 { animation-delay: 0.22s; }
+    @keyframes enterUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Floating Glass Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px; height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34);
+      transition: transform 0.35s var(--spring);
+    }
+    .brand:hover .brand-icon { transform: rotate(-6deg) scale(1.06); }
+    .brand-name {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Spring Segmented Control */
+    .seg-nav {
+      position: relative;
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.055);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 2px;
+    }
+    .seg-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 9px;
+      background: #ffffff;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: transform 0.38s var(--spring), width 0.38s var(--spring);
+      pointer-events: none;
+    }
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.18s;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-count {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 0 5px;
+      min-width: 18px;
+      height: 17px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--cobalt);
+      font-weight: 700;
+      transition: transform 0.25s var(--spring);
+    }
+
+    .bot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.22s var(--spring), box-shadow 0.22s;
+    }
+    .bot-chip:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09); }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--coral); position: relative;
+    }
+    .dot.ok { background: var(--emerald); }
+    .dot.ok::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid var(--emerald);
+      animation: botPing 2.4s var(--ease) infinite;
+    }
+    @keyframes botPing {
+      0% { transform: scale(0.75); opacity: 0.85; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Bento Showcase Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: 1.52fr 1fr 0.88fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .glass-card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow 0.28s var(--ease);
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    /* Specular glass glare layer following pointer */
+    .tilt-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        340px circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.42),
+        transparent 62%
+      );
+      opacity: var(--go, 0);
+      transition: opacity 0.35s var(--ease);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .tilt-card:hover { box-shadow: var(--shadow-hover); }
+
+    /* Hero Gradient Bento Card */
+    .hero-card {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 52%, #0891b2 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hero-card::before {
+      background: radial-gradient(
+        320px circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.22),
+        transparent 62%
+      );
+    }
+    #heroBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+      z-index: 3;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.82;
+      font-family: var(--mono);
+    }
+    .hero-speed {
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      text-shadow: 0 2px 14px rgba(15, 23, 42, 0.16);
+    }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+
+    .glass-intake {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 13px;
+      padding: 5px 5px 5px 12px;
+      align-items: center;
+      overflow: hidden;
+      transition: background 0.22s, box-shadow 0.22s, border-color 0.22s;
+    }
+    .glass-intake:focus-within {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.62);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+    }
+    /* Beam sweep animation when user submits a link */
+    .glass-intake.beam::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 10%, rgba(255, 255, 255, 0.55) 50%, transparent 90%);
+      animation: intakeBeam 0.65s var(--ease) forwards;
+      pointer-events: none;
+    }
+    @keyframes intakeBeam {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(120%); }
+    }
+    .glass-intake input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+      min-width: 0;
+    }
+    .glass-intake input::placeholder { color: rgba(255, 255, 255, 0.74); }
+    .hero-submit {
+      background: #ffffff;
+      color: #1d4ed8;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.22s var(--spring), box-shadow 0.22s;
+    }
+    .hero-submit:hover { transform: scale(1.04); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2); }
+    .hero-submit:active { transform: scale(0.95); }
+
+    /* Stat Bento Card */
+    .stat-bento {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .stat-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      position: relative;
+      z-index: 3;
+    }
+    .mini-label { font-size: 12px; color: var(--muted); }
+    .mini-val {
+      font-size: 27px;
+      font-weight: 700;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .split-bar-wrap { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 3; }
+    .split-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      display: flex;
+    }
+    .split-tg {
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      transition: width 0.7s var(--ease);
+    }
+    .split-tw {
+      background: linear-gradient(90deg, #06b6d4, #14b8a6);
+      transition: width 0.7s var(--ease);
+    }
+    .split-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      font-family: var(--mono);
+    }
+
+    /* Disk Ring Bento Card */
+    .disk-bento {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .ring-box {
+      position: relative;
+      width: 94px;
+      height: 94px;
+      z-index: 3;
+    }
+    .ring-box svg { transform: rotate(-90deg); }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-num { font-family: var(--mono); font-size: 18px; font-weight: 700; line-height: 1.1; }
+    .ring-lbl { font-size: 10px; color: var(--muted); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active {
+      display: block;
+      animation: viewFloat 0.36s var(--spring) both;
+    }
+    @keyframes viewFloat {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .panel-card { padding: 20px; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+      white-space: nowrap;
+    }
+    .btn:hover { background: #ffffff; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08); }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.26);
+    }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .btn.danger {
+      background: rgba(225, 29, 72, 0.08);
+      border-color: rgba(225, 29, 72, 0.24);
+      color: #be123c;
+    }
+    .btn.danger:hover { background: rgba(225, 29, 72, 0.14); }
+    .btn.sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+
+    .f-input, .f-select, .f-area {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .f-input:focus, .f-select:focus, .f-area:focus {
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      background: #ffffff;
+    }
+    .f-area {
+      min-height: 240px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    /* Task Cards with Keyed Reconciliation & Particle Canvas Bar */
+    .task-stack { display: flex; flex-direction: column; gap: 11px; }
+    .task-card {
+      background: var(--glass-strong);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      border-radius: 15px;
+      padding: 15px 17px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), opacity 0.25s;
+    }
+    .task-card.card-enter {
+      animation: cardPop 0.36s var(--spring) both;
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.085);
+    }
+    .task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .chip.tg { background: rgba(37, 99, 235, 0.1); color: #1d4ed8; }
+    .chip.tw { background: rgba(8, 145, 178, 0.12); color: #0e7490; }
+    .chip.downloading { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+    .chip.completed { background: rgba(5, 150, 105, 0.12); color: #047857; }
+    .chip.queued { background: rgba(217, 119, 6, 0.12); color: #b45309; }
+    .chip.failed, .chip.cancelled { background: rgba(225, 29, 72, 0.1); color: #be123c; }
+    .chip.skipped { background: rgba(100, 116, 139, 0.12); color: #475569; }
+
+    /* Particle Progress Canvas Container */
+    .pbar-wrap {
+      margin: 12px 0 8px;
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.07);
+    }
+    .pbar-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .task-meta a { color: var(--cobalt); text-decoration: none; font-weight: 600; }
+    .task-meta a:hover { text-decoration: underline; }
+    .speed-live {
+      color: var(--cobalt);
+      font-weight: 700;
+    }
+
+    .files-list {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(241, 245, 249, 0.9);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      word-break: break-all;
+    }
+    .file-item { display: flex; align-items: center; gap: 6px; }
+    .err-box {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(225, 29, 72, 0.08);
+      color: #be123c;
+      font-size: 12px;
+    }
+
+    /* Settings Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+    }
+    .secret-btn {
+      background: none; border: none; color: var(--cobalt); font-size: 11.5px; cursor: pointer; padding: 0; font-weight: 600;
+    }
+    .form-sep { height: 1px; background: var(--hairline); margin: 18px 0; }
+    .form-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .log-box {
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px;
+      height: 430px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .log-row { padding: 2px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.04); word-break: break-word; }
+    .log-ts { color: #94a3b8; margin-right: 8px; }
+    .log-lv { font-weight: 700; margin-right: 8px; }
+    .lv-INFO { color: #2563eb; }
+    .lv-WARNING { color: #d97706; }
+    .lv-ERROR, .lv-CRITICAL { color: #dc2626; }
+
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Toast with animated timer bar */
+    .toast {
+      position: fixed;
+      top: 20px; right: 20px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      color: #ffffff;
+      padding: 11px 16px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.25);
+      transform: translateY(-16px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: all 0.28s var(--spring);
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0) scale(1); opacity: 1; }
+    .toast-bar {
+      position: absolute;
+      left: 0; bottom: 0;
+      height: 2.5px;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #2563eb);
+      transform-origin: left;
+    }
+    .toast.show .toast-bar {
+      animation: toastDrain 2.6s linear forwards;
+    }
+    @keyframes toastDrain {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* History filter bar */
+    .history-filters {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .history-search { flex: 1; min-width: 200px; }
+    .history-selects { display: flex; gap: 8px; }
+    .history-selects .f-select { width: 130px; }
+
+    /* Mobile Bottom Tab Bar (hidden on desktop) */
+    .mobile-tabbar {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .bento { grid-template-columns: 1fr 1fr; }
+      .hero-card { grid-column: 1 / -1; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        font-size: 14px;
+      }
+      .wrap {
+        padding: max(10px, env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+      }
+      .orb-1 { width: 340px; height: 340px; top: -110px; left: -90px; }
+      .orb-2 { width: 300px; height: 300px; right: -100px; }
+      .orb-3 { width: 280px; height: 280px; bottom: -100px; left: 10%; }
+
+      /* Compact Sticky Mobile Top Bar */
+      .header {
+        position: sticky;
+        top: max(8px, env(safe-area-inset-top));
+        padding: 8px 12px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .seg-nav { display: none; }
+      .brand { min-width: 0; gap: 8px; }
+      .brand-icon { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; }
+      .brand-name { font-size: 14.5px; white-space: nowrap; }
+      .brand-tag { display: none; }
+      .bot-chip {
+        padding: 6px 11px;
+        font-size: 12px;
+        max-width: 48vw;
+        overflow: hidden;
+        flex-shrink: 1;
+      }
+      .bot-chip #botLabel {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Hide Bento overview on sub-tabs so History / Settings / Cookie / Logs get full screen */
+      body.mobile-subtab .bento {
+        display: none;
+      }
+
+      /* Compact Mobile Bento */
+      .bento {
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .glass-card { border-radius: 18px; }
+      .hero-card {
+        padding: 15px;
+        gap: 12px;
+      }
+      .hero-speed { font-size: 25px; }
+      .hero-pill { padding: 4px 9px; font-size: 11px; white-space: nowrap; }
+      .glass-intake {
+        padding: 4px 4px 4px 10px;
+        border-radius: 12px;
+      }
+      .glass-intake input {
+        font-size: 16px; /* Prevent iOS Safari zoom on input focus */
+      }
+      .hero-submit {
+        padding: 9px 13px;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+
+      .stat-bento {
+        padding: 13px 14px;
+        gap: 10px;
+      }
+      .stat-pair { gap: 8px; }
+      .mini-label { font-size: 11px; }
+      .mini-val { font-size: 22px; }
+      .split-legend { font-size: 10.5px; }
+
+      .disk-bento {
+        padding: 12px 10px;
+        gap: 5px;
+      }
+      .ring-box { width: 74px; height: 74px; }
+      .ring-box svg { width: 74px; height: 74px; }
+      .ring-num { font-size: 15px; }
+      .ring-lbl { font-size: 9.5px; }
+      #diskFree { font-size: 11.5px !important; }
+      #cookieShort { font-size: 10.5px !important; }
+
+      /* Mobile Panels & Cards */
+      .panel-card { padding: 14px; }
+      .panel-head { margin-bottom: 12px; gap: 10px; }
+      .panel-title { font-size: 14.5px; }
+
+      .task-card {
+        padding: 13px;
+        border-radius: 14px;
+      }
+      .task-card:hover { transform: none; }
+      .task-row {
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .task-left {
+        flex: 1;
+        gap: 6px;
+        word-break: break-word;
+      }
+      .task-actions {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 2px;
+      }
+      .task-meta {
+        gap: 8px 12px;
+        font-size: 11.5px;
+      }
+      .pbar-wrap { height: 16px; margin: 10px 0 8px; }
+      .files-list { font-size: 11px; padding: 8px 10px; }
+
+      /* Touch-friendly Buttons & Inputs */
+      .btn { min-height: 38px; padding: 8px 14px; font-size: 13px; }
+      .btn.sm { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
+      .f-input, .f-select, .f-area {
+        font-size: 16px; /* Prevent iOS Safari auto-zoom */
+        padding: 10px 12px;
+        border-radius: 11px;
+      }
+      .f-area { min-height: 200px; font-size: 13px; }
+
+      /* History Filters on Mobile */
+      .history-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .history-search { min-width: 0; width: 100%; }
+      .history-selects {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+      .history-selects .f-select { width: 100%; }
+      .history-search-btn { width: 100%; }
+
+      /* Settings & Cookie Action Bars on Mobile */
+      .form-grid { gap: 12px; }
+      .field label { flex-wrap: wrap; gap: 4px; font-size: 12.5px; }
+      .form-foot {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .form-foot-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .cookie-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .cookie-actions .btn.primary {
+        grid-column: 1 / -1;
+      }
+
+      /* Mobile Log Console */
+      .log-head-controls {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+      }
+      .log-head-controls .f-select { flex: 1; width: auto !important; }
+      .log-box {
+        height: calc(100dvh - 270px);
+        min-height: 300px;
+        font-size: 11.5px;
+        padding: 10px;
+      }
+
+      /* Mobile Toast */
+      .toast {
+        top: max(12px, env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+        text-align: center;
+      }
+
+      /* Mobile Floating Glass Bottom Tab Bar */
+      .mobile-tabbar {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: center;
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 80;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.96);
+        box-shadow: 0 12px 34px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.06);
+        border-radius: 20px;
+        padding: 5px;
+        gap: 2px;
+      }
+      .mob-tab {
+        position: relative;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 14px;
+        padding: 7px 2px 6px;
+        min-height: 52px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s var(--ease), color 0.2s, transform 0.18s var(--spring);
+      }
+      .mob-tab:active { transform: scale(0.92); }
+      .mob-tab.active {
+        background: rgba(37, 99, 235, 0.11);
+        color: var(--cobalt);
+      }
+      .mob-tab-ico {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .mob-tab-ico svg { width: 19px; height: 19px; }
+      .mob-badge {
+        position: absolute;
+        top: -5px;
+        right: -10px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #2563eb, #0284c7);
+        color: #ffffff;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 700;
+        display: inline-grid;
+        place-items: center;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      }
+      .mob-badge.zero { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="wrap">
+    <header class="header enter">
+      <div class="brand">
+        <div class="brand-icon" id="brandIcon"></div>
+        <div>
+          <div class="brand-name">Media Saver</div>
+          <div class="brand-tag">NAS 自动归档工作台</div>
+        </div>
+      </div>
+
+      <nav class="seg-nav" id="segNav">
+        <div class="seg-pill" id="segPill"></div>
+        <button class="seg-btn active" data-tab="queue"><span data-ico="queue"></span>队列<span class="seg-count" id="navActiveCount">0</span></button>
+        <button class="seg-btn" data-tab="history"><span data-ico="history"></span>历史</button>
+        <button class="seg-btn" data-tab="settings"><span data-ico="settings"></span>设置</button>
+        <button class="seg-btn" data-tab="cookies"><span data-ico="cookie"></span>Cookie</button>
+        <button class="seg-btn" data-tab="logs"><span data-ico="logs"></span>日志</button>
+      </nav>
+
+      <div class="bot-chip" onclick="switchTab('settings')" title="点击进入接入配置">
+        <span class="dot" id="botDot"></span>
+        <span id="botLabel">Bot 未连接</span>
+      </div>
+    </header>
+
+    <!-- Bento Showcase Row -->
+    <section class="bento">
+      <div class="glass-card hero-card tilt-card enter enter-d1">
+        <canvas id="heroBgCanvas"></canvas>
+        <div class="hero-top">
+          <div>
+            <div class="hero-eyebrow">AGGREGATE BITSTREAM</div>
+            <div class="hero-speed" id="heroSpeed">0 KB/s</div>
+          </div>
+          <div class="hero-pill" id="heroActive">0 活跃任务</div>
+        </div>
+        <div class="glass-intake" id="intakeBox">
+          <span style="display:flex;opacity:0.86;" data-ico="link"></span>
+          <input type="text" id="quickTwitterUrl" placeholder="粘贴 Twitter/X 推文链接，回车立即下载视频与多图..." />
+          <button class="hero-submit" onclick="submitTwitterUrl()">拉取<span data-ico="arrowRight"></span></button>
+        </div>
+      </div>
+
+      <div class="glass-card stat-bento tilt-card enter enter-d2">
+        <div class="stat-pair">
+          <div>
+            <div class="mini-label">今日归档</div>
+            <div class="mini-val" id="sToday">0</div>
+          </div>
+          <div>
+            <div class="mini-label">累计完成</div>
+            <div class="mini-val" id="sTotal">0</div>
+          </div>
+        </div>
+        <div class="split-bar-wrap">
+          <div class="split-bar">
+            <div class="split-tg" id="barTg" style="width:50%;"></div>
+            <div class="split-tw" id="barTw" style="width:50%;"></div>
+          </div>
+          <div class="split-legend">
+            <span id="legTg">TG 0</span>
+            <span id="legBytes">0 B</span>
+            <span id="legTw">X 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card disk-bento tilt-card enter enter-d3">
+        <div class="ring-box">
+          <svg width="94" height="94" viewBox="0 0 94 94">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#06b6d4" />
+              </linearGradient>
+            </defs>
+            <circle cx="47" cy="47" r="39" fill="none" stroke="rgba(15,23,42,0.08)" stroke-width="8" />
+            <circle id="diskRing" cx="47" cy="47" r="39" fill="none" stroke="url(#ringGrad)" stroke-width="8"
+              stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04"
+              style="transition:stroke-dashoffset 0.85s var(--ease);" />
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num" id="diskPct">--</div>
+            <div class="ring-lbl">已用</div>
+          </div>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;font-family:var(--mono);position:relative;z-index:3;" id="diskFree">剩余 --</div>
+        <div style="font-size:11px;color:var(--muted);position:relative;z-index:3;" id="cookieShort">Cookie 未配置</div>
+      </div>
+    </section>
+
+    <!-- View: Queue -->
+    <section id="view-queue" class="view active enter enter-d4">
+      <div class="glass-card panel-card">
+        <div class="panel-head">
+          <div class="panel-title"><span data-ico="queue"></span>实时下载队列</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn sm" onclick="loadOverview()"><span data-ico="refresh"></span>刷新</button>
+          </div>
+        </div>
+        <div class="task-stack" id="activeList">
+          <div class="empty" id="emptyQueue">当前没有运行中的任务</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: History -->
+    <section id="view-history" class="view">
+      <div class="glass-card panel-card">
+        <div class="panel-head">
+          <div class="history-filters">
+            <input type="text" class="f-input history-search" id="searchInput" placeholder="搜索文件名、频道来源、推文正文或链接..." />
+            <div class="history-selects">
+              <select class="f-select" id="sourceFilter" onchange="loadHistory()">
+                <option value="all">全部来源</option>
+                <option value="telegram">Telegram</option>
+                <option value="twitter">Twitter/X</option>
+              </select>
+              <select class="f-select" id="statusFilter" onchange="loadHistory()">
+                <option value="all">全部状态</option>
+                <option value="completed">已完成</option>
+                <option value="skipped">去重跳过</option>
+                <option value="failed">失败</option>
+                <option value="cancelled">已取消</option>
+              </select>
+            </div>
+            <button class="btn primary history-search-btn" onclick="loadHistory()"><span data-ico="search"></span>检索</button>
+          </div>
+        </div>
+        <div class="task-stack" id="historyList"><div class="empty">加载中...</div></div>
+      </div>
+    </section>
+
+    <!-- View: Settings -->
+    <section id="view-settings" class="view">
+      <div class="glass-card panel-card">
+        <div class="panel-head">
+          <div class="panel-title"><span data-ico="settings"></span>Telegram 接入与运行配置</div>
+          <span style="font-size:12px;color:var(--muted);">持久化保存到 data/config.json 并实时重连</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfgApiId"><span>TG_API_ID</span><span style="color:var(--muted);font-weight:400;">my.telegram.org/apps</span></label>
+            <input type="text" class="f-input" id="cfgApiId" placeholder="纯数字，例如 24681357" />
+          </div>
+          <div class="field">
+            <label for="cfgApiHash">
+              <span>TG_API_HASH</span>
+              <button type="button" class="secret-btn" onclick="toggleSecret('cfgApiHash', this)">显示</button>
+            </label>
+            <input type="password" class="f-input" id="cfgApiHash" placeholder="32 位字母数字" style="font-family:var(--mono);" />
+          </div>
+          <div class="field full">
+            <label for="cfgBotToken">
+              <span>TG_BOT_TOKEN（@BotFather）</span>
+              <button type="button" class="secret-btn" onclick="toggleSecret('cfgBotToken', this)">显示</button>
+            </label>
+            <input type="password" class="f-input" id="cfgBotToken" placeholder="例如 1234567890:AAH..." style="font-family:var(--mono);" />
+          </div>
+          <div class="field full">
+            <label for="cfgUsers"><span>ALLOWED_USER_IDS（@userinfobot）</span><span style="color:var(--muted);font-weight:400;">英文逗号分隔</span></label>
+            <input type="text" class="f-input" id="cfgUsers" placeholder="仅允许白名单用户私聊使用，陌生人静默忽略" />
+          </div>
+        </div>
+
+        <div class="form-sep"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfgDownloadDir"><span>下载归档目录</span></label>
+            <input type="text" class="f-input" id="cfgDownloadDir" placeholder="./downloads 或 /downloads" style="font-family:var(--mono);" />
+          </div>
+          <div class="field">
+            <label for="cfgProxy"><span>代理地址（可选，NAS 透明代理留空）</span></label>
+            <input type="text" class="f-input" id="cfgProxy" placeholder="留空直连，本机可填 http://127.0.0.1:7890 或 socks5://127.0.0.1:7897" style="font-family:var(--mono);" />
+          </div>
+          <div class="field">
+            <label for="cfgMaxTg"><span>TG 同时下载任务数（建议 1-2，单文件已多线程满速）</span></label>
+            <input type="number" class="f-input" id="cfgMaxTg" min="1" max="10" value="2" />
+          </div>
+          <div class="field">
+            <label for="cfgMaxTw"><span>Twitter 同时下载任务数</span></label>
+            <input type="number" class="f-input" id="cfgMaxTw" min="1" max="10" value="2" />
+          </div>
+          <div class="field full">
+            <label for="cfgTgWorkers"><span>TG 单文件并发线程数（默认 6，建议 4-8，过大易触发 DC5 限速）</span></label>
+            <input type="number" class="f-input" id="cfgTgWorkers" min="1" max="16" value="6" />
+          </div>
+        </div>
+
+        <div class="form-foot">
+          <div id="settingsConn" style="font-size:12.5px;font-weight:600;color:var(--muted);">状态检测中</div>
+          <div class="form-foot-actions" style="display:flex;gap:8px;">
+            <button class="btn" id="btnReconnect" onclick="reconnectBot()">重新连接</button>
+            <button class="btn primary" id="btnSaveSettings" onclick="saveSettings()">保存并连接</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Cookies -->
+    <section id="view-cookies" class="view">
+      <div class="glass-card panel-card">
+        <div class="panel-head">
+          <div class="panel-title"><span data-ico="cookie"></span>Twitter/X Cookie 管理</div>
+          <span id="cookieMeta" style="font-size:12px;color:var(--muted);font-family:var(--mono);">未配置</span>
+        </div>
+        <p style="margin:0 0 12px;font-size:12.5px;color:var(--ink-2);">
+          公开推文默认免登录提取；如需下载 NSFW 敏感内容或受限推文，粘贴 Netscape 格式 cookies.txt 保存即可立即生效，也可在 Telegram 直接发文件给机器人更新。
+        </p>
+        <textarea class="f-area" id="cookieEditor" placeholder="# Netscape HTTP Cookie File"></textarea>
+        <div class="cookie-actions" style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn primary" onclick="saveCookies()">保存并热生效</button>
+          <button class="btn" onclick="loadCookies()">重新读取</button>
+          <button class="btn danger" onclick="clearCookies()">清空</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Logs -->
+    <section id="view-logs" class="view">
+      <div class="glass-card panel-card">
+        <div class="panel-head">
+          <div class="log-head-controls" style="display:flex;gap:8px;">
+            <select class="f-select" id="logLevel" style="width:125px;" onchange="loadLogs()">
+              <option value="ALL">全部级别</option>
+              <option value="INFO">INFO</option>
+              <option value="WARNING">WARNING</option>
+              <option value="ERROR">ERROR</option>
+            </select>
+            <button class="btn sm" onclick="loadLogs()">刷新</button>
+            <button class="btn sm danger" onclick="clearLogs()">清空</button>
+          </div>
+          <label style="font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="autoLog" checked /> 自动刷新
+          </label>
+        </div>
+        <div class="log-box" id="logConsole"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-tabbar" id="mobileTabbar" aria-label="移动端主导航">
+    <button class="mob-tab active" data-tab="queue">
+      <span class="mob-tab-ico"><span data-ico="queue"></span><span class="mob-badge zero" id="mobActiveCount">0</span></span>
+      <span>队列</span>
+    </button>
+    <button class="mob-tab" data-tab="history">
+      <span class="mob-tab-ico"><span data-ico="history"></span></span>
+      <span>历史</span>
+    </button>
+    <button class="mob-tab" data-tab="settings">
+      <span class="mob-tab-ico"><span data-ico="settings"></span></span>
+      <span>设置</span>
+    </button>
+    <button class="mob-tab" data-tab="cookies">
+      <span class="mob-tab-ico"><span data-ico="cookie"></span></span>
+      <span>Cookie</span>
+    </button>
+    <button class="mob-tab" data-tab="logs">
+      <span class="mob-tab-ico"><span data-ico="logs"></span></span>
+      <span>日志</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"><span id="toastText"></span><div class="toast-bar"></div></div>
+
+  <script src="/static/shared.js"></script>
+  <script>
+    const {
+      ICONS, STATUS_TEXT, esc, fmtBytes, fmtSpeed,
+      animateInt, api
+    } = window.MediaSaver;
+
+    document.getElementById("brandIcon").innerHTML = ICONS.bolt;
+    document.querySelectorAll("[data-ico]").forEach(el => {
+      el.innerHTML = ICONS[el.dataset.ico] || "";
+    });
+
+    /* =========================================================================
+       1. Damped Inertia 3D Tilt + Specular Glass Glare on Bento Cards (Desktop only)
+       ========================================================================= */
+    const tiltStates = [];
+    const canHoverFine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (canHoverFine) {
+      document.querySelectorAll(".tilt-card").forEach(el => {
+        const st = { el, rx: 0, ry: 0, trx: 0, try: 0, ty: 0, tty: 0 };
+        tiltStates.push(st);
+        el.addEventListener("pointermove", e => {
+          const r = el.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          st.trx = -(y - 0.5) * 6.5;
+          st.try = (x - 0.5) * 7.5;
+          st.tty = -3;
+          el.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+          el.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+          el.style.setProperty("--go", "1");
+        });
+        el.addEventListener("pointerleave", () => {
+          st.trx = 0; st.try = 0; st.tty = 0;
+          el.style.setProperty("--go", "0");
+        });
+      });
+    }
+
+    /* =========================================================================
+       2. Hero Card Subtle Optical Bitstream Background Canvas + Smooth Speed
+       ========================================================================= */
+    const heroCanvas = document.getElementById("heroBgCanvas");
+    const heroCtx = heroCanvas.getContext("2d");
+    const heroPackets = Array.from({ length: 16 }, (_, i) => ({
+      x: Math.random() * 600,
+      lane: i % 5,
+      len: 16 + Math.random() * 28,
+      basePxSec: 18 + Math.random() * 22,
+      alpha: 0.12 + Math.random() * 0.22,
+    }));
+    let targetTotalBps = 0;
+    let displayTotalBps = 0;
+
+    function drawHeroCanvas(dt) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = heroCanvas.clientWidth;
+      const h = heroCanvas.clientHeight;
+      if (!w || !h) return;
+      if (heroCanvas.width !== Math.round(w * dpr) || heroCanvas.height !== Math.round(h * dpr)) {
+        heroCanvas.width = Math.round(w * dpr);
+        heroCanvas.height = Math.round(h * dpr);
+      }
+      heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      heroCtx.clearRect(0, 0, w, h);
+
+      // Frame-rate independent smooth speed interpolation
+      const speedLerp = 1 - Math.exp(-7 * dt);
+      displayTotalBps += (targetTotalBps - displayTotalBps) * speedLerp;
+      if (Math.abs(targetTotalBps - displayTotalBps) < 64) displayTotalBps = targetTotalBps;
+      document.getElementById("heroSpeed").textContent = fmtSpeed(displayTotalBps);
+
+      const speedMB = displayTotalBps / (1024 * 1024);
+      const norm = Math.min(1, Math.log1p(speedMB) / Math.log1p(25));
+      const mult = speedMB > 0.05 ? (1.0 + norm * 2.2) : 0.45;
+
+      heroPackets.forEach(p => {
+        p.x += p.basePxSec * mult * dt;
+        if (p.x - p.len > w + 20) {
+          p.x = -20 - Math.random() * 60;
+          p.lane = Math.floor(Math.random() * 5);
+        }
+        const py = ((p.lane + 0.7) / 5.4) * h;
+        const g = heroCtx.createLinearGradient(p.x - p.len, py, p.x, py);
+        g.addColorStop(0, "rgba(255,255,255,0)");
+        g.addColorStop(1, `rgba(255,255,255,${speedMB > 0.05 ? p.alpha * 1.25 : p.alpha * 0.55})`);
+        heroCtx.strokeStyle = g;
+        heroCtx.lineWidth = speedMB > 0.05 ? 1.6 : 1.1;
+        heroCtx.lineCap = "round";
+        heroCtx.beginPath();
+        heroCtx.moveTo(p.x - p.len, py);
+        heroCtx.lineTo(p.x, py);
+        heroCtx.stroke();
+      });
+    }
+
+    /* =========================================================================
+       3. Data-Transfer Particle Progress Bar (dt-based px/s, calm & legible)
+       ========================================================================= */
+    const activeCards = new Map(); // taskId -> controller object
+
+    function createParticleBarState(source) {
+      return {
+        source,
+        displayPct: 0,
+        targetPct: 0,
+        speedBps: 0,
+        smoothSpeedMB: 0,
+        status: "queued",
+        packets: [],      // discrete data capsules gliding from 0 -> fillW
+        impacts: [],      // soft absorption ripples when a packet lands at fillW
+        spawnAcc: 0,
+        tipPulse: 0,
+        sheenX: -60,
+        queueScanX: -80,
+        seeded: false,
+      };
+    }
+
+    function drawParticleBar(canvas, st, dt) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle track bus lanes (3 fine guide rails)
+      ctx.fillStyle = "rgba(15, 23, 42, 0.045)";
+      for (let x = 16; x < w; x += 16) {
+        ctx.fillRect(x, h - 4, 1, 3);
+      }
+
+      // Frame-rate independent smooth percentage & speed lerp
+      const pctLerp = 1 - Math.exp(-6.5 * dt);
+      if (st.targetPct < st.displayPct - 30) {
+        st.displayPct = st.targetPct;
+        st.packets = [];
+        st.seeded = false;
+      } else {
+        st.displayPct += (st.targetPct - st.displayPct) * pctLerp;
+      }
+
+      const rawMB = (st.speedBps || 0) / (1024 * 1024);
+      st.smoothSpeedMB += (rawMB - st.smoothSpeedMB) * (1 - Math.exp(-5 * dt));
+
+      // Queued waiting state: calm slow amber scan
+      if (st.status === "queued") {
+        st.queueScanX += 72 * dt;
+        if (st.queueScanX > w + 90) st.queueScanX = -90;
+        const qg = ctx.createLinearGradient(st.queueScanX - 70, 0, st.queueScanX + 70, 0);
+        qg.addColorStop(0, "rgba(217,119,6,0)");
+        qg.addColorStop(0.5, "rgba(217,119,6,0.26)");
+        qg.addColorStop(1, "rgba(217,119,6,0)");
+        ctx.fillStyle = qg;
+        ctx.fillRect(0, 0, w, h);
+        return;
+      }
+
+      const pct = Math.max(0, Math.min(100, st.displayPct));
+      const fillW = Math.max(pct > 0 ? 12 : 0, (pct / 100) * w);
+
+      // Logarithmic mapping from real MB/s -> velocity (px/s) & packet density
+      // 0.5 MB/s -> ~46 px/s (sparse); 2 MB/s -> ~76 px/s; 16 MB/s -> ~150 px/s; 30+ MB/s -> ~185 px/s
+      const norm = Math.min(1, Math.log1p(Math.max(0, st.smoothSpeedMB)) / Math.log1p(28));
+      const packetPxSec = 36 + norm * 148;
+      const spawnInterval = 0.48 - norm * 0.34; // 0.48s slow -> 0.14s fast
+      const lanes = [h * 0.29, h * 0.50, h * 0.71];
+
+      // Seed a few initial packets evenly along the bar on first frame so it looks alive immediately
+      if (!st.seeded && fillW > 30) {
+        st.seeded = true;
+        const seedCount = Math.min(10, Math.max(2, Math.floor(fillW / 70)));
+        for (let i = 0; i < seedCount; i++) {
+          st.packets.push({
+            x: (i / seedCount) * (fillW - 14),
+            lane: i % 3,
+            len: 7 + Math.random() * 7,
+            speedMul: 0.9 + Math.random() * 0.2,
+            alpha: 0.65 + Math.random() * 0.3,
+          });
+        }
+      }
+
+      // Spawn new data packet at the left origin based on real speed
+      if (st.status === "downloading" && fillW > 14) {
+        st.spawnAcc += dt;
+        while (st.spawnAcc >= spawnInterval) {
+          st.spawnAcc -= spawnInterval;
+          if (st.packets.length < 28) {
+            st.packets.push({
+              x: -6,
+              lane: Math.floor(Math.random() * 3),
+              len: 6 + norm * 6 + Math.random() * 5,
+              speedMul: 0.88 + Math.random() * 0.24,
+              alpha: 0.62 + norm * 0.28,
+            });
+          }
+        }
+      }
+
+      // 1) Main Fluid Gradient Fill (clipped to fillW)
+      if (fillW > 0) {
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(0, 0, fillW, h, 9);
+        else ctx.rect(0, 0, fillW, h);
+        ctx.clip();
+
+        const barGrad = ctx.createLinearGradient(0, 0, fillW, 0);
+        if (st.source === "telegram") {
+          barGrad.addColorStop(0, "#1e40af");
+          barGrad.addColorStop(0.6, "#2563eb");
+          barGrad.addColorStop(1, "#0ea5e9");
+        } else {
+          barGrad.addColorStop(0, "#0369a1");
+          barGrad.addColorStop(0.6, "#0891b2");
+          barGrad.addColorStop(1, "#10b981");
+        }
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(0, 0, fillW, h);
+
+        // Gentle slow glass sheen gliding along the bar (calm ~75 px/s)
+        st.sheenX += (58 + norm * 52) * dt;
+        if (st.sheenX > fillW + 90) st.sheenX = -90;
+        const sheen = ctx.createLinearGradient(st.sheenX - 45, 0, st.sheenX + 45, 0);
+        sheen.addColorStop(0, "rgba(255,255,255,0)");
+        sheen.addColorStop(0.5, "rgba(255,255,255,0.2)");
+        sheen.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, fillW, h);
+
+        // 2) Step & Draw Data Packets transferring from left -> frontier
+        for (let i = st.packets.length - 1; i >= 0; i--) {
+          const p = st.packets[i];
+          p.x += packetPxSec * p.speedMul * dt;
+
+          // Packet arrives at the progress frontier and deposits its data
+          if (p.x >= fillW - 1) {
+            st.tipPulse = Math.min(1, st.tipPulse + 0.28);
+            st.impacts.push({
+              x: fillW,
+              y: lanes[p.lane],
+              r: 1.8,
+              maxR: 7.5 + norm * 4,
+              life: 1.0,
+            });
+            st.packets.splice(i, 1);
+            continue;
+          }
+
+          const py = lanes[p.lane];
+          const tail = p.len * 1.9;
+
+          // Soft data trail
+          const tg = ctx.createLinearGradient(p.x - tail, py, p.x, py);
+          tg.addColorStop(0, "rgba(255,255,255,0)");
+          tg.addColorStop(1, `rgba(255,255,255,${p.alpha * 0.72})`);
+          ctx.strokeStyle = tg;
+          ctx.lineWidth = 2.0;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p.x - tail, py);
+          ctx.lineTo(p.x, py);
+          ctx.stroke();
+
+          // Crisp luminous packet head (data bead)
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(1, p.alpha + 0.25)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, py, 1.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Crisp top glass bevel highlight
+        ctx.fillStyle = "rgba(255,255,255,0.24)";
+        ctx.fillRect(0, 1, fillW, 1.8);
+
+        ctx.restore();
+
+        // 3) Soft Frontier Absorption Glow (pulses gently each time a data packet lands)
+        st.tipPulse = Math.max(0, st.tipPulse - 2.4 * dt);
+        const glowRadius = 9 + st.tipPulse * 7;
+        const glowAlpha = 0.45 + st.tipPulse * 0.45;
+        const tipGlow = ctx.createRadialGradient(fillW, h / 2, 0.5, fillW, h / 2, glowRadius);
+        tipGlow.addColorStop(0, `rgba(255,255,255,${glowAlpha})`);
+        tipGlow.addColorStop(0.5, st.source === "telegram"
+          ? `rgba(56,189,248,${glowAlpha * 0.55})`
+          : `rgba(52,211,153,${glowAlpha * 0.55})`);
+        tipGlow.addColorStop(1, "rgba(56,189,248,0)");
+        ctx.fillStyle = tipGlow;
+        ctx.beginPath();
+        ctx.arc(fillW, h / 2, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4) Render delicate deposition ripples right where packets merge into the frontier
+      for (let i = st.impacts.length - 1; i >= 0; i--) {
+        const imp = st.impacts[i];
+        imp.life -= 2.6 * dt;
+        imp.r += (imp.maxR - imp.r) * (1 - Math.exp(-8 * dt));
+        if (imp.life <= 0) {
+          st.impacts.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = st.source === "telegram"
+          ? `rgba(14, 165, 233, ${imp.life * 0.55})`
+          : `rgba(16, 185, 129, ${imp.life * 0.55})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(fillW, imp.y, imp.r, -Math.PI * 0.55, Math.PI * 0.55);
+        ctx.stroke();
+      }
+    }
+
+    /* Master Animation Loop with true delta-time (smooth & consistent on 60Hz-240Hz) */
+    let lastFrameTs = performance.now();
+    function masterTick(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+      lastFrameTs = now;
+
+      const tiltLerp = 1 - Math.exp(-10 * dt);
+      tiltStates.forEach(st => {
+        st.rx += (st.trx - st.rx) * tiltLerp;
+        st.ry += (st.try - st.ry) * tiltLerp;
+        st.ty += (st.tty - st.ty) * tiltLerp;
+        if (Math.abs(st.rx) > 0.01 || Math.abs(st.ry) > 0.01 || Math.abs(st.ty) > 0.01) {
+          st.el.style.transform = `perspective(950px) rotateX(${st.rx.toFixed(2)}deg) rotateY(${st.ry.toFixed(2)}deg) translateY(${st.ty.toFixed(2)}px)`;
+        } else if (st.el.style.transform) {
+          st.el.style.transform = "";
+        }
+      });
+
+      drawHeroCanvas(dt);
+
+      activeCards.forEach(entry => {
+        drawParticleBar(entry.canvas, entry.barState, dt);
+        if (entry.pctEl) {
+          entry.pctEl.textContent = entry.barState.displayPct.toFixed(1) + "%";
+        }
+      });
+
+      requestAnimationFrame(masterTick);
+    }
+    requestAnimationFrame(masterTick);
+
+    /* =========================================================================
+       4. Keyed Active Queue Renderer (Preserves Canvas & Smooth Animations)
+       ========================================================================= */
+    function syncActiveQueue(tasks) {
+      const container = document.getElementById("activeList");
+      const emptyEl = document.getElementById("emptyQueue");
+      const incomingIds = new Set(tasks.map(t => t.id));
+
+      // Remove completed/gone tasks cleanly
+      for (const [id, entry] of activeCards.entries()) {
+        if (!incomingIds.has(id)) {
+          entry.el.remove();
+          activeCards.delete(id);
+        }
+      }
+
+      if (!tasks.length) {
+        if (!emptyEl) {
+          container.innerHTML = `<div class="empty" id="emptyQueue">当前没有运行中的任务</div>`;
+        }
+        return;
+      }
+
+      if (emptyEl) emptyEl.remove();
+
+      tasks.forEach(t => {
+        let entry = activeCards.get(t.id);
+        const isTg = t.source === "telegram";
+
+        if (!entry) {
+          const el = document.createElement("div");
+          el.className = "task-card card-enter";
+          el.innerHTML = `
+            <div class="task-row">
+              <div class="task-left">
+                <span class="chip ${isTg ? "tg" : "tw"}">${isTg ? ICONS.telegram : ICONS.twitter}${isTg ? "Telegram" : "Twitter"}</span>
+                <span class="chip" data-role="status"></span>
+                <span style="font-weight:600;" data-role="title"></span>
+              </div>
+              <div class="task-actions" style="display:flex;gap:6px;">
+                <button class="btn danger sm" data-role="cancel">取消</button>
+              </div>
+            </div>
+            <div class="pbar-wrap"><canvas class="pbar-canvas"></canvas></div>
+            <div class="task-meta">
+              <span class="speed-live" data-role="pct">0.0%</span>
+              <span data-role="items"></span>
+              <span data-role="bytes"></span>
+              <span class="speed-live" data-role="speed"></span>
+            </div>
+            <div data-role="caption" style="margin-top:6px;font-size:12px;color:var(--ink-2);display:none;"></div>
+          `;
+
+          el.querySelector('[data-role="cancel"]').onclick = () => cancelTask(t.id);
+          const canvas = el.querySelector(".pbar-canvas");
+          const barState = createParticleBarState(t.source);
+          barState.displayPct = t.progress_percent || 0;
+
+          entry = {
+            el,
+            canvas,
+            barState,
+            statusEl: el.querySelector('[data-role="status"]'),
+            titleEl: el.querySelector('[data-role="title"]'),
+            pctEl: el.querySelector('[data-role="pct"]'),
+            itemsEl: el.querySelector('[data-role="items"]'),
+            bytesEl: el.querySelector('[data-role="bytes"]'),
+            speedEl: el.querySelector('[data-role="speed"]'),
+            captionEl: el.querySelector('[data-role="caption"]'),
+          };
+          activeCards.set(t.id, entry);
+          container.appendChild(el);
+        }
+
+        // Update live telemetry in-place (no DOM rebuild)
+        entry.barState.targetPct = t.progress_percent || 0;
+        entry.barState.speedBps = t.speed_bps || 0;
+        entry.barState.status = t.status;
+        entry.statusEl.className = "chip " + t.status;
+        entry.statusEl.textContent = STATUS_TEXT[t.status] || t.status;
+        entry.titleEl.textContent = t.title || t.id;
+        entry.itemsEl.textContent = `条目 ${t.completed_items}/${t.total_items}`;
+        entry.bytesEl.textContent = t.total_bytes > 0
+          ? `${fmtBytes(t.downloaded_bytes)} / ${fmtBytes(t.total_bytes)}`
+          : fmtBytes(t.downloaded_bytes);
+        entry.speedEl.textContent = t.status === "downloading"
+          ? (t.speed_bps > 0 ? fmtSpeed(t.speed_bps) : "等待分片响应")
+          : "等待通道";
+
+        if (t.caption) {
+          entry.captionEl.style.display = "block";
+          entry.captionEl.textContent = t.caption.slice(0, 160);
+        } else {
+          entry.captionEl.style.display = "none";
+        }
+      });
+    }
+
+    /* =========================================================================
+       5. Navigation & Application Logic
+       ========================================================================= */
+    let currentTab = "queue";
+    function positionPill() {
+      const nav = document.getElementById("segNav");
+      const activeBtn = nav.querySelector(".seg-btn.active");
+      const pill = document.getElementById("segPill");
+      if (!activeBtn) return;
+      pill.style.width = activeBtn.offsetWidth + "px";
+      pill.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".mob-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+      document.body.classList.toggle("mobile-subtab", tab !== "queue");
+      positionPill();
+      if (window.innerWidth <= 768) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      if (tab === "history") loadHistory();
+      if (tab === "settings") loadSettings();
+      if (tab === "cookies") loadCookies();
+      if (tab === "logs") loadLogs();
+    }
+
+    document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".mob-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    window.addEventListener("resize", positionPill);
+    requestAnimationFrame(positionPill);
+
+    document.getElementById("quickTwitterUrl").addEventListener("keydown", e => { if (e.key === "Enter") submitTwitterUrl(); });
+    document.getElementById("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") loadHistory(); });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("show");
+      void el.offsetWidth; // restart progress bar animation
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function toggleSecret(id, btn) {
+      const input = document.getElementById(id);
+      const isPwd = input.type === "password";
+      input.type = isPwd ? "text" : "password";
+      btn.textContent = isPwd ? "隐藏" : "显示";
+    }
+
+    function renderHistoryCard(t, idx) {
+      const isTg = t.source === "telegram";
+      let actions = "";
+      if (t.status === "failed" || t.status === "cancelled") {
+        actions += `<button class="btn primary sm" onclick="retryTask('${t.id}')">重试</button>`;
+      }
+      actions += `<button class="btn sm" onclick="deleteTask('${t.id}')">删除记录</button>`;
+
+      const files = (t.saved_files && t.saved_files.length)
+        ? `<div class="files-list">${t.saved_files.map(f => `<div class="file-item">${ICONS.folder}<span>${esc(f)}</span></div>`).join("")}</div>`
+        : "";
+      const err = t.error_message ? `<div class="err-box">${esc(t.error_message)}</div>` : "";
+      const delay = Math.min(idx * 32, 240);
+
+      return `
+        <div class="task-card card-enter" style="animation-delay:${delay}ms;">
+          <div class="task-row">
+            <div class="task-left">
+              <span class="chip ${isTg ? "tg" : "tw"}">${isTg ? ICONS.telegram : ICONS.twitter}${isTg ? "Telegram" : "Twitter"}</span>
+              <span class="chip ${esc(t.status)}">${esc(STATUS_TEXT[t.status] || t.status)}</span>
+              <span style="font-weight:600;">${esc(t.title || t.id)}</span>
+            </div>
+            <div class="task-actions" style="display:flex;gap:6px;">${actions}</div>
+          </div>
+          <div class="task-meta" style="margin-top:7px;">
+            <span>${esc(t.created_at)}</span>
+            <span>${(t.saved_files || []).length} 个文件</span>
+            <span>${fmtBytes(t.downloaded_bytes)}</span>
+            ${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noreferrer">查看原推文</a>` : ""}
+          </div>
+          ${t.caption ? `<div style="margin-top:6px;font-size:12px;color:var(--ink-2);">${esc(t.caption.slice(0, 160))}</div>` : ""}
+          ${files}${err}
+        </div>`;
+    }
+
+    async function loadOverview() {
+      try {
+        const data = await api.overview();
+        const dot = document.getElementById("botDot");
+        if (data.bot.connected) {
+          dot.className = "dot ok";
+          document.getElementById("botLabel").textContent = "@" + data.bot.username;
+        } else {
+          dot.className = "dot";
+          document.getElementById("botLabel").textContent = "Bot 未连接";
+        }
+
+        targetTotalBps = data.active_tasks.reduce((s, t) => s + (t.speed_bps || 0), 0);
+        document.getElementById("heroActive").textContent = `${data.active_tasks.length} 活跃任务`;
+        document.getElementById("navActiveCount").textContent = data.active_tasks.length;
+        const mobBadge = document.getElementById("mobActiveCount");
+        if (mobBadge) {
+          mobBadge.textContent = data.active_tasks.length > 99 ? "99+" : String(data.active_tasks.length);
+          mobBadge.classList.toggle("zero", data.active_tasks.length === 0);
+        }
+        positionPill();
+
+        animateInt(document.getElementById("sToday"), data.stats.today_completed);
+        animateInt(document.getElementById("sTotal"), data.stats.completed_tasks);
+        const tgC = data.stats.telegram_completed || 0;
+        const twC = data.stats.twitter_completed || 0;
+        const sumC = tgC + twC;
+        document.getElementById("barTg").style.width = (sumC ? (tgC / sumC) * 100 : 50) + "%";
+        document.getElementById("barTw").style.width = (sumC ? (twC / sumC) * 100 : 50) + "%";
+        document.getElementById("legTg").textContent = `TG ${tgC}`;
+        document.getElementById("legTw").textContent = `X ${twC}`;
+        document.getElementById("legBytes").textContent = data.stats.total_bytes_human;
+
+        const usedRatio = data.disk.total_bytes > 0 ? data.disk.used_bytes / data.disk.total_bytes : 0;
+        const circ = 2 * Math.PI * 39;
+        document.getElementById("diskRing").style.strokeDashoffset = String(circ * (1 - usedRatio));
+        document.getElementById("diskPct").textContent = Math.round(usedRatio * 100) + "%";
+        document.getElementById("diskFree").textContent = `剩余 ${data.disk.free_human}`;
+        document.getElementById("cookieShort").textContent = data.cookie.valid
+          ? `Cookie 有效 (${data.cookie.line_count})`
+          : "Cookie 未配置";
+
+        syncActiveQueue(data.active_tasks);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadHistory() {
+      const data = await api.tasks({
+        q: document.getElementById("searchInput").value.trim(),
+        source: document.getElementById("sourceFilter").value,
+        status: document.getElementById("statusFilter").value,
+      });
+      document.getElementById("historyList").innerHTML = data.items.length
+        ? data.items.map((t, i) => renderHistoryCard(t, i)).join("")
+        : `<div class="empty">没有匹配的归档记录</div>`;
+    }
+
+    async function submitTwitterUrl() {
+      const input = document.getElementById("quickTwitterUrl");
+      const box = document.getElementById("intakeBox");
+      const url = input.value.trim();
+      if (!url) return;
+
+      box.classList.remove("beam");
+      void box.offsetWidth;
+      box.classList.add("beam");
+
+      const res = await api.submitTwitter(url);
+      if (res.ok) {
+        input.value = "";
+        showToast("已加入下载队列");
+        if (currentTab !== "queue") switchTab("queue");
+        loadOverview();
+      } else {
+        showToast(res.data.detail || "未识别到有效的 Twitter/X 推文链接");
+      }
+    }
+
+    async function cancelTask(id) {
+      await api.cancelTask(id);
+      showToast("已发送取消指令");
+      loadOverview();
+    }
+    async function retryTask(id) {
+      await api.retryTask(id);
+      showToast("已重新入队");
+      loadOverview();
+      if (currentTab === "history") loadHistory();
+    }
+    async function deleteTask(id) {
+      if (!confirm("仅删除数据库记录，不会删除硬盘上的文件。确定继续？")) return;
+      const r = await api.deleteTask(id);
+      showToast(r.ok ? "已删除记录" : (r.data.detail || "删除失败"));
+      loadHistory();
+    }
+
+    function renderSettingsBot(bot) {
+      const el = document.getElementById("settingsConn");
+      if (bot && bot.connected) {
+        el.style.color = "#047857";
+        el.textContent = `已连接 @${bot.username}（白名单 ${bot.allowed_users_count || 0} 人）`;
+      } else {
+        el.style.color = "#be123c";
+        el.textContent = `未连接：${(bot && bot.error) || "请填写凭证后保存"}`;
+      }
+    }
+
+    async function loadSettings() {
+      const data = await api.getSettings();
+      const s = data.settings;
+      document.getElementById("cfgApiId").value = s.tg_api_id || "";
+      document.getElementById("cfgApiHash").value = s.tg_api_hash || "";
+      document.getElementById("cfgBotToken").value = s.tg_bot_token || "";
+      document.getElementById("cfgUsers").value = s.allowed_user_ids || "";
+      document.getElementById("cfgDownloadDir").value = s.download_dir || "";
+      document.getElementById("cfgProxy").value = s.proxy_url || "";
+      document.getElementById("cfgMaxTg").value = s.max_concurrent_tg || 2;
+      document.getElementById("cfgMaxTw").value = s.max_concurrent_twitter || 2;
+      document.getElementById("cfgTgWorkers").value = s.tg_download_workers || 6;
+      renderSettingsBot(data.bot);
+    }
+
+    async function saveSettings() {
+      const btn = document.getElementById("btnSaveSettings");
+      btn.disabled = true; btn.textContent = "连接中...";
+      try {
+        const res = await api.saveSettings({
+          tg_api_id: document.getElementById("cfgApiId").value.trim(),
+          tg_api_hash: document.getElementById("cfgApiHash").value.trim(),
+          tg_bot_token: document.getElementById("cfgBotToken").value.trim(),
+          allowed_user_ids: document.getElementById("cfgUsers").value.trim(),
+          download_dir: document.getElementById("cfgDownloadDir").value.trim(),
+          proxy_url: document.getElementById("cfgProxy").value.trim(),
+          max_concurrent_tg: parseInt(document.getElementById("cfgMaxTg").value, 10) || 2,
+          max_concurrent_twitter: parseInt(document.getElementById("cfgMaxTw").value, 10) || 2,
+          tg_download_workers: parseInt(document.getElementById("cfgTgWorkers").value, 10) || 6,
+        });
+        if (!res.ok) return showToast(res.data.detail || "保存失败");
+        renderSettingsBot(res.data.bot);
+        loadOverview();
+        showToast(res.data.bot.connected ? `已保存并连接 @${res.data.bot.username}` : "配置已保存");
+      } finally {
+        btn.disabled = false; btn.textContent = "保存并连接";
+      }
+    }
+
+    async function reconnectBot() {
+      const btn = document.getElementById("btnReconnect");
+      btn.disabled = true; btn.textContent = "连接中...";
+      try {
+        const res = await api.reconnectBot();
+        if (res.ok) {
+          renderSettingsBot(res.data.bot);
+          loadOverview();
+          showToast(res.data.bot.connected ? `已连接 @${res.data.bot.username}` : "连接未成功");
+        }
+      } finally {
+        btn.disabled = false; btn.textContent = "重新连接";
+      }
+    }
+
+    async function loadCookies() {
+      const data = await api.getCookies();
+      document.getElementById("cookieEditor").value = data.content || "";
+      const info = data.info;
+      document.getElementById("cookieMeta").textContent = info.exists
+        ? `${info.valid ? "有效" : "不完整"} · ${info.line_count} 条 · auth_token:${info.has_auth_token ? "Y" : "N"} · ct0:${info.has_ct0 ? "Y" : "N"}`
+        : "未配置（免登录模式）";
+    }
+    async function saveCookies() {
+      const r = await api.saveCookies(document.getElementById("cookieEditor").value);
+      showToast(r.ok ? "Cookie 已保存并热生效" : "保存失败");
+      loadCookies(); loadOverview();
+    }
+    async function clearCookies() {
+      if (!confirm("确定清空 Twitter Cookie？")) return;
+      await api.clearCookies();
+      showToast("已清空 Cookie");
+      loadCookies(); loadOverview();
+    }
+
+    async function loadLogs() {
+      const data = await api.getLogs(document.getElementById("logLevel").value);
+      const el = document.getElementById("logConsole");
+      el.innerHTML = data.items.length
+        ? data.items.map(i => `<div class="log-row"><span class="log-ts">${esc(i.timestamp)}</span><span class="log-lv lv-${esc(i.level)}">${esc(i.level)}</span><span>${esc(i.message)}</span></div>`).join("")
+        : `<div class="empty">暂无运行日志</div>`;
+      el.scrollTop = el.scrollHeight;
+    }
+    async function clearLogs() { await api.clearLogs(); showToast("日志已清空"); loadLogs(); }
+
+    loadOverview();
+    setInterval(() => {
+      loadOverview();
+      if (currentTab === "logs" && document.getElementById("autoLog").checked) loadLogs();
+    }, 1200);
+  </script>
+</body>
+</html>

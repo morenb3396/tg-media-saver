@@ -1,0 +1,36 @@
+services:
+  tg-media-saver:
+    build: .
+    image: tg-media-saver:latest
+    container_name: tg-media-saver
+    restart: unless-stopped
+    environment:
+      # --- Telegram 配置（也可留空，启动后直接在 Web 面板「设置」里填写并持久化到 /data/config.json）---
+      - TG_API_ID=${TG_API_ID:-}
+      - TG_API_HASH=${TG_API_HASH:-}
+      - TG_BOT_TOKEN=${TG_BOT_TOKEN:-}
+      - ALLOWED_USER_IDS=${ALLOWED_USER_IDS:-}
+      - PROXY_URL=${PROXY_URL:-}
+
+      # --- NAS 权限与时区 ---
+      # 建议填你 NAS 的实际 UID/GID（在 SSH 执行 id 命令查看，群晖/飞牛常见 1000/1026）
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Asia/Shanghai}
+
+      # --- 可选调优参数 ---
+      - WEB_PORT=8080
+      - MAX_CONCURRENT_TG=${MAX_CONCURRENT_TG:-2}
+      - MAX_CONCURRENT_TWITTER=${MAX_CONCURRENT_TWITTER:-2}
+      - TG_DOWNLOAD_WORKERS=${TG_DOWNLOAD_WORKERS:-6}
+      - PROGRESS_UPDATE_INTERVAL=${PROGRESS_UPDATE_INTERVAL:-2.0}
+      - ALBUM_DEBOUNCE_SECONDS=${ALBUM_DEBOUNCE_SECONDS:-1.5}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    ports:
+      # 局域网 Web 管理面板端口（宿主机端口:容器端口）
+      - "${WEB_PORT:-8080}:8080"
+    volumes:
+      # 左侧改为你 NAS 上实际保存视频/图片的共享文件夹路径
+      - ${NAS_DOWNLOAD_DIR:-./downloads}:/downloads
+      # 持久化目录：保存 SQLite 数据库、Bot session、Twitter cookies.txt 和临时分片
+      - ${NAS_DATA_DIR:-./data}:/data

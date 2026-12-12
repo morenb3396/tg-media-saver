@@ -1,0 +1,14 @@
+services:
+  tg-media-saver:
+    image: ghcr.io/morenb3396/tg-media-saver:latest
+    container_name: tg-media-saver
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./downloads:/downloads
+      - ./data:/data
