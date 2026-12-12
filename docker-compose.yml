@@ -19,7 +19,7 @@ services:
       - TZ=${TZ:-Asia/Shanghai}
 
       # --- 可选调优参数 ---
-      - WEB_PORT=8080
+      - WEB_PORT=5000
       - MAX_CONCURRENT_TG=${MAX_CONCURRENT_TG:-2}
       - MAX_CONCURRENT_TWITTER=${MAX_CONCURRENT_TWITTER:-2}
       - TG_DOWNLOAD_WORKERS=${TG_DOWNLOAD_WORKERS:-6}
@@ -28,7 +28,7 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
     ports:
       # 局域网 Web 管理面板端口（宿主机端口:容器端口）
-      - "${WEB_PORT:-8080}:8080"
+      - "${WEB_PORT:-5000}:5000"
     volumes:
       # 左侧改为你 NAS 上实际保存视频/图片的共享文件夹路径
       - ${NAS_DOWNLOAD_DIR:-./downloads}:/downloads

@@ -23,7 +23,7 @@ COPY docker/entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 VOLUME ["/downloads", "/data"]
-EXPOSE 8080
+EXPOSE 5000
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["python", "-m", "app.main"]

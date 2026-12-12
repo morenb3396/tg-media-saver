@@ -10,7 +10,7 @@
 - **纯净 NAS 目录 + 原子落盘 + 智能去重**：
   - 按来源 + 按月分目录：`telegram/YYYY-MM/` 与 `twitter/YYYY-MM/`，跨挂载卷先写隐藏临时文件再原子替换，不触发群晖 Photos / Immich 索引半成品；
   - 文件夹仅存纯净媒体文件（无 `.txt`/`.json` 旁路）；SQLite 记录历史，文件仍在 NAS 上则跳过，被手动删掉则自动重新下载。
-- **全功能局域网 Web 面板**：默认 `8080` 端口免密直连，支持**在线填写/修改 Telegram API 凭证并热重连**、实时队列粒子进度条、历史检索、Twitter Cookie 在线编辑热生效与实时日志。
+- **全功能局域网 Web 面板**：默认 `5000` 端口免密直连，支持**在线填写/修改 Telegram API 凭证并热重连**、实时队列粒子进度条、历史检索、Twitter Cookie 在线编辑热生效与实时日志。
 - **NAS 友好**：支持 `PUID` / `PGID` 文件权限映射、时区 `TZ=Asia/Shanghai`，适配软路由/旁路由透明代理直连（也支持在网页端可选填代理地址）。
 
 ---
@@ -43,7 +43,7 @@ NAS_DOWNLOAD_DIR=/volume1/video/TG_Saver
 NAS_DATA_DIR=/volume1/docker/tg-media-saver/data
 PUID=1000
 PGID=1000
-WEB_PORT=8080
+WEB_PORT=5000
 ```
 
 > Telegram 凭证（`TG_API_ID` / `TG_API_HASH` / `TG_BOT_TOKEN` / `ALLOWED_USER_IDS`）既可以填在 `.env` 里，也可以**留空直接启动容器**，启动后在浏览器 Web 面板的 **「设置」** 页填写并点击「保存并连接」，会自动持久化到 `/data/config.json`。
@@ -55,7 +55,7 @@ docker compose up -d --build
 ```
 
 启动完成后：
-- 浏览器访问 `http://<你的NAS局域网IP>:8080` 打开管理面板；
+- 浏览器访问 `http://<你的NAS局域网IP>:5000` 打开管理面板；
 - 在「设置」里确认 Bot 已在线（或填写凭证后点「保存并连接」）；
 - 在 Telegram 私聊机器人发送 `/start` 或直接转发视频/推文链接即可开始自动归档。
 
@@ -64,7 +64,7 @@ docker compose up -d --build
 ## 配置 Twitter/X Cookie（可选，用于 NSFW / 需登录推文）
 
 以下任意一种方式均可立即热生效，无需重启容器：
-1. **Web 面板**：打开 `http://<NAS_IP>:8080` → 「Cookie」标签 → 粘贴 Netscape 格式 Cookie → 保存。
+1. **Web 面板**：打开 `http://<NAS_IP>:5000` → 「Cookie」标签 → 粘贴 Netscape 格式 Cookie → 保存。
 2. **Telegram 直发**：直接把浏览器导出的 `cookies.txt` 文件发给机器人。
 3. **手动放入目录**：放到挂载的 `${NAS_DATA_DIR}/cookies.txt`。
 

@@ -71,7 +71,7 @@ class Settings:
     proxy_url: str = ""
 
     web_host: str = "0.0.0.0"
-    web_port: int = 8080
+    web_port: int = 5000
 
     max_concurrent_tg: int = 2
     max_concurrent_twitter: int = 2
@@ -125,7 +125,7 @@ class Settings:
             cookies_file=cookies_file,
             proxy_url=os.getenv("PROXY_URL", "").strip(),
             web_host=os.getenv("WEB_HOST", "0.0.0.0").strip() or "0.0.0.0",
-            web_port=_parse_int(os.getenv("WEB_PORT"), 8080),
+            web_port=_parse_int(os.getenv("WEB_PORT"), 5000),
             max_concurrent_tg=max(1, _parse_int(os.getenv("MAX_CONCURRENT_TG"), 2)),
             max_concurrent_twitter=max(1, _parse_int(os.getenv("MAX_CONCURRENT_TWITTER"), 2)),
             tg_download_workers=max(1, min(16, _parse_int(os.getenv("TG_DOWNLOAD_WORKERS"), 6))),
